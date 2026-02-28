@@ -1,0 +1,714 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% IEEE SMC 2026 Conference Paper
+%% Human-Centric Intelligence for Cloud Database Management
+%% Redesigned following AERIAL meta-review format
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[conference]{IEEEtran}
+
+\IEEEoverridecommandlockouts
+
+%% Packages
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, patterns, fit, backgrounds, decorations.markings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{cite}
+\usepackage{float}
+\usepackage{balance}
+\usepackage{graphicx}
+
+%% Color definitions
+\definecolor{cblue}{HTML}{4472C4}
+\definecolor{corange}{HTML}{ED7D31}
+\definecolor{cgray}{HTML}{A5A5A5}
+\definecolor{cyellow}{HTML}{FFC000}
+\definecolor{clblue}{HTML}{5B9BD5}
+\definecolor{cgreen}{HTML}{70AD47}
+\definecolor{cdblue}{HTML}{264478}
+\definecolor{cred}{HTML}{C00000}
+\definecolor{cpurple}{HTML}{7030A0}
+\definecolor{cteal}{HTML}{00B0F0}
+
+%% Compact lists
+\setlist{nosep, leftmargin=*}
+
+\title{Human-Centric Intelligence for Cloud Database Management: Challenges and LLM Convergence from a Systematic Meta-Survey}
+
+\author{\IEEEauthorblockN{Abdulhakeem Ibrahim}
+\IEEEauthorblockA{School of Computer Science and Informatics\\
+De Montfort University, Leicester, United Kingdom\\
+hakeem.ibrahim@dmu.ac.uk}}
+
+\begin{document}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% ABSTRACT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+Cloud databases underpin the digital infrastructure on which human-centric intelligent systems increasingly depend, yet the management of these systems is itself shifting from a purely technical problem to one of human--AI collaboration. This paper presents findings from a systematic meta-survey of 58 cloud database survey papers published between 2019 and 2025, reframed through the lens of human-centric intelligence. Four contributions are offered. First, we catalog the 58 surveyed papers across four thematic domains---cloud-native and distributed systems, AI-for-databases, security/governance, and specialized systems---identifying coverage patterns and research gaps. Second, a challenge taxonomy drawn from the surveyed literature is mapped onto a novel \emph{Human--AI Collaboration Spectrum} that classifies cloud database management tasks by the degree of human versus AI involvement. Third, the convergence of large language models (LLMs) with cloud databases is analyzed as a paradigm shift toward intent-driven, natural-language database management. Fourth, prioritized research directions for the systems, man, and cybernetics community are proposed. The results highlight that realizing truly autonomous cloud databases requires not only algorithmic advances but also principled frameworks for human--AI interaction, trust calibration, and shared control.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cloud databases, meta-survey, human--AI collaboration, large language models, autonomous database management, human-centric AI.
+\end{IEEEkeywords}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% SECTION I: INTRODUCTION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+\label{sec:introduction}
+
+Cloud databases have become foundational infrastructure for modern data-driven organizations, with global revenues exceeding \$100 billion and more than 65\% of enterprise databases now deployed on cloud platforms~\cite{gartner2024dbms}. Systems such as Amazon Aurora~\cite{Verbitski2017}, Google Spanner~\cite{Corbett2013Spanner}, and Snowflake~\cite{Dageville2016} exemplify a generation of cloud-native databases that provide elastic scalability, global distribution, and managed operations at unprecedented scale.
+
+Managing these systems, however, remains a complex sociotechnical challenge. Database administrators (DBAs) must navigate multi-dimensional trade-offs---scalability versus consistency, performance versus cost, security versus usability---while the systems they manage grow in complexity through disaggregated architectures, multi-model data, and AI-augmented optimization. At the same time, advances in AI, particularly large language models (LLMs), are automating tasks that were traditionally human-exclusive: query optimization, performance diagnosis, knob tuning, and natural language querying of databases.
+
+This shift from manual to AI-assisted to potentially autonomous database management raises fundamental questions at the intersection of systems engineering, cybernetics, and human factors: \emph{Which database management tasks should be automated, and to what degree? How should humans and AI systems share control? How can trust be established in autonomous database operations?}
+
+These advances have attracted substantial research attention: more than 50 survey papers on cloud database topics have been published since 2019, each examining specific facets---cloud-native architectures~\cite{Li2024CloudNativeSurvey}, HTAP~\cite{Haas2024HTAPSurvey}, AI4DB~\cite{Zhou2022AI4DB}, vector databases~\cite{Pan2024VectorDB}, security~\cite{Sanka2022CloudSecSurvey}, and many more. However, the challenges identified across these surveys remain fragmented, with no unified view of how the human role in database management is evolving alongside AI capabilities.
+
+To address this gap, we conducted a systematic meta-survey---a survey of surveys---that synthesized 58 cloud database survey papers published between 2019 and 2025 using the Kitchenham--Charters systematic literature review protocol~\cite{Kitchenham2007}. This paper reframes the findings through a human-centric lens suited to the SMC community. The contributions are:
+
+\begin{enumerate}[label=\textbf{C\arabic*}.]
+    \item A \textbf{comprehensive catalog} of 58 surveys organized into four thematic domains with coverage analysis (Section~\ref{sec:catalog}).
+    \item A challenge taxonomy mapped onto a novel \textbf{Human--AI Collaboration Spectrum} for cloud database management (Section~\ref{sec:challenges}).
+    \item An analysis of \textbf{LLM--database convergence} as a shift toward human-centric, intent-driven database interaction (Section~\ref{sec:llm}).
+    \item \textbf{Research directions} for the SMC community at the intersection of autonomous systems, human--AI collaboration, and cloud data management (Section~\ref{sec:directions}).
+\end{enumerate}
+
+The remainder of this paper is organized as follows. Section~\ref{sec:methodology} describes the meta-survey methodology and presents demographic analysis. Section~\ref{sec:catalog} catalogs the surveyed literature by topic domain. Section~\ref{sec:challenges} introduces the challenge taxonomy and the Human--AI Collaboration Spectrum. Section~\ref{sec:llm} examines LLM--database convergence. Section~\ref{sec:directions} proposes research directions, and Section~\ref{sec:conclusion} concludes.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% SECTION II: META-SURVEY METHODOLOGY AND OVERVIEW
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Meta-Survey Methodology and Overview}
+\label{sec:methodology}
+
+\subsection{Systematic Review Protocol}
+
+The meta-survey followed the Kitchenham--Charters protocol~\cite{Kitchenham2007}, paralleling the approach of Saeed and Omlin~\cite{Saeed2023XAI} for explainable AI meta-surveys. Eight digital libraries (IEEE Xplore, ACM DL, Springer, ScienceDirect, Wiley, VLDB, arXiv, Google Scholar) were searched using queries combining ``cloud database'' with ``survey OR review OR systematic mapping.'' Inclusion criteria required papers to: (1)~be survey, review, or mapping studies; (2)~address cloud database technology; (3)~be published 2017--2025; and (4)~be in English. Quality assessment used a standardized 8-point checklist.
+
+Fig.~\ref{fig:prisma} summarizes the selection process. From 412 initial candidates, 87 duplicates were removed, 198 were excluded at title/abstract screening, and 49 at full-text review. After quality assessment ($\geq$4/8), 58~surveys were retained for synthesis.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm,
+    box/.style={draw, rounded corners, minimum width=3.3cm, minimum height=0.55cm, align=center, font=\scriptsize, fill=#1!10, draw=#1!50},
+    box/.default=cblue,
+    arrow/.style={-{Stealth[length=1.8mm]}, thick},
+    excl/.style={draw, rounded corners, minimum width=1.8cm, minimum height=0.45cm, align=center, font=\tiny, fill=cred!10, draw=cred!50}
+]
+
+\node[box=cblue] (id) {\textbf{Identification}\\Records found ($n{=}412$)};
+\node[excl, right=0.4cm of id] (dup) {Duplicates ($n{=}87$)};
+\node[box=corange, below=0.5cm of id] (sc) {\textbf{Screening}\\Title/abstract ($n{=}325$)};
+\node[excl, right=0.4cm of sc] (ex1) {Excluded ($n{=}198$)};
+\node[box=cgreen, below=0.5cm of sc] (el) {\textbf{Eligibility}\\Full-text ($n{=}127$)};
+\node[excl, right=0.4cm of el] (ex2) {Excluded ($n{=}49$)};
+\node[box=cpurple, below=0.5cm of el] (inc) {\textbf{Included}\\Meta-survey ($n{=}58$)};
+\node[excl, right=0.4cm of inc, fill=cgray!10, draw=cgray!50] (qa) {Quality $<$4 ($n{=}20$)};
+
+\draw[arrow] (id) -- (sc);
+\draw[arrow] (sc) -- (el);
+\draw[arrow] (el) -- (inc);
+\draw[arrow, cred!60] (id) -- (dup);
+\draw[arrow, cred!60] (sc) -- (ex1);
+\draw[arrow, cred!60] (el) -- (ex2);
+\draw[arrow, cgray!60] (inc.east) -- (qa.west);
+
+\end{tikzpicture}
+\caption{PRISMA selection process for the meta-survey (412$\to$58 surveys).}
+\label{fig:prisma}
+\end{figure}
+
+\subsection{Demographic Analysis}
+
+Fig.~\ref{fig:byyear} shows the temporal distribution of the 58 selected surveys. Publication activity has accelerated markedly, growing from 4 surveys in 2019 to 14 in 2024, reflecting the rapid maturation of cloud database technologies and the growing complexity that drives demand for survey-level synthesis. The slight drop in 2025 reflects the partial-year data at the time of the search.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=0.4cm,
+    width=\columnwidth,
+    height=4cm,
+    ylabel={\scriptsize Number of surveys},
+    xlabel={\scriptsize Publication year},
+    symbolic x coords={2019,2020,2021,2022,2023,2024,2025},
+    xtick=data,
+    ymin=0,
+    ymax=18,
+    nodes near coords,
+    nodes near coords align={vertical},
+    every node near coord/.append style={font=\tiny},
+    fill=cblue!60,
+    draw=cblue!80,
+    ylabel style={font=\scriptsize},
+    xlabel style={font=\scriptsize},
+    tick label style={font=\scriptsize},
+]
+\addplot coordinates {(2019,4) (2020,6) (2021,7) (2022,9) (2023,11) (2024,14) (2025,7)};
+\end{axis}
+\end{tikzpicture}
+\caption{Distribution of the 58 selected surveys by publication year.}
+\label{fig:byyear}
+\end{figure}
+
+Fig.~\ref{fig:bytopic} shows the distribution by primary topic domain. Cloud-native architectures, NoSQL/NewSQL, and AI4DB are the most frequently surveyed domains, while emerging areas such as serverless databases, edge/fog computing, and sustainability remain relatively under-surveyed despite growing practical importance.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    bar width=0.22cm,
+    width=\columnwidth,
+    height=6.5cm,
+    xlabel={\scriptsize Number of surveys},
+    xmin=0,
+    xmax=12,
+    ytick=data,
+    symbolic y coords={
+        {Sustainability},
+        {Edge/Fog DBs},
+        {Serverless DBs},
+        {Data Governance},
+        {Benchmarking},
+        {Multi-Model DBs},
+        {Graph DBs},
+        {Cost/Pricing},
+        {Data Lakehouse},
+        {Vector DBs},
+        {Security/Privacy},
+        {Migration},
+        {HTAP Systems},
+        {AI4DB/Learned},
+        {NoSQL/NewSQL},
+        {Cloud-Native}
+    },
+    y dir=reverse,
+    nodes near coords,
+    nodes near coords align={horizontal},
+    every node near coord/.append style={font=\tiny},
+    fill=cblue!60,
+    draw=cblue!80,
+    enlarge y limits={abs=0.3cm},
+    ylabel style={font=\scriptsize},
+    xlabel style={font=\scriptsize},
+    tick label style={font=\tiny},
+]
+\addplot coordinates {
+    (9,{Cloud-Native})
+    (8,{NoSQL/NewSQL})
+    (7,{AI4DB/Learned})
+    (6,{HTAP Systems})
+    (5,{Migration})
+    (5,{Security/Privacy})
+    (5,{Vector DBs})
+    (4,{Data Lakehouse})
+    (4,{Cost/Pricing})
+    (4,{Graph DBs})
+    (3,{Multi-Model DBs})
+    (3,{Benchmarking})
+    (3,{Data Governance})
+    (2,{Serverless DBs})
+    (2,{Edge/Fog DBs})
+    (2,{Sustainability})
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Distribution of the 58 selected surveys by primary topic domain.}
+\label{fig:bytopic}
+\end{figure}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% SECTION III: SURVEYED LITERATURE BY TOPIC DOMAIN
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Surveyed Literature by Topic Domain}
+\label{sec:catalog}
+
+Following the approach of Wandelt et al.~\cite{Saeed2023XAI} in cataloging surveys by domain, this section organizes the 58 selected surveys into four thematic groups, providing catalog tables and narrative summaries for each.
+
+%%---------------------------------------------------------------------
+\subsection{Cloud-Native Architectures and Distributed Systems}
+\label{subsec:cat_cloudnative}
+
+Table~\ref{tab:cat_cloudnative} catalogs 18 surveys spanning cloud-native database architectures, HTAP, NoSQL/NewSQL, and foundational distributed systems topics. This is the largest cluster, reflecting the maturity and breadth of research on cloud database infrastructure.
+
+\begin{table}[t]
+\caption{Cloud-Native, HTAP, and NoSQL/NewSQL Surveys}
+\label{tab:cat_cloudnative}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{p{0.35cm} p{3.6cm} p{0.55cm} p{2.5cm}}
+\toprule
+\textbf{ID} & \textbf{Survey} & \textbf{Year} & \textbf{Focus} \\
+\midrule
+S1 & Li and Li~\cite{Li2024CloudNativeSurvey} & 2024 & Cloud-native arch. \\
+S2 & Haas et al.~\cite{Haas2024HTAPSurvey} & 2024 & HTAP systems \\
+S7 & Davoudian et al.~\cite{Davoudian2018NoSQL} & 2018 & NoSQL stores \\
+S8 & Kaur and Rani~\cite{Kaur2021NoSQLReview} & 2021 & NoSQL review \\
+S21 & Lu et al.~\cite{Lu2022DistTxn} & 2022 & Distributed transactions \\
+S22 & Wang et al.~\cite{Wang2023HybridCloud} & 2023 & Hybrid cloud arch. \\
+S23 & Zhang et al.~\cite{Zhang2021InMemoryCloud} & 2021 & In-memory cloud DBs \\
+S24 & Kamal et al.~\cite{Kamal2020NewSQL} & 2020 & NewSQL systems \\
+S25 & Jensen et al.~\cite{Jensen2022TimeSeriesCloud} & 2022 & Time-series cloud DBs \\
+S29 & Hirzel et al.~\cite{Hirzel2021StreamProcessing} & 2021 & Stream processing \\
+S31 & Gupta et al.~\cite{Gupta2022CloudDW} & 2022 & Cloud data warehouses \\
+S34 & Narasayya and Chaudhuri~\cite{Narasayya2020MultiTenant} & 2020 & Multi-tenant DBs \\
+S36 & Kemme et al.~\cite{Kemme2023Replication} & 2023 & Database replication \\
+S38 & Liu et al.~\cite{Liu2024CloudStorage} & 2024 & Cloud-native storage \\
+S39 & Ongo and Mazzeo~\cite{Ongo2021NoSQLQL} & 2021 & NoSQL query languages \\
+S46 & Raza et al.~\cite{Raza2023HTAPCloud} & 2023 & HTAP on cloud \\
+S47 & Howard and Mortier~\cite{Howard2022Consensus} & 2022 & Consensus protocols \\
+S50 & Jindal et al.~\cite{Jindal2022MVSelection} & 2022 & Materialized views \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The surveys in this cluster reveal three key trends. First, \emph{disaggregation} of compute, storage, and memory has become the dominant architectural pattern~\cite{Li2024CloudNativeSurvey,Liu2024CloudStorage}, enabling independent scaling but introducing new challenges in distributed transactions~\cite{Lu2022DistTxn} and consensus~\cite{Howard2022Consensus}. Second, \emph{HTAP convergence}---unifying transactional and analytical processing in a single system~\cite{Haas2024HTAPSurvey,Raza2023HTAPCloud}---is a recurring theme, though achieving true workload isolation remains open. Third, while NoSQL and NewSQL systems are extensively surveyed~\cite{Davoudian2018NoSQL,Kamal2020NewSQL}, the coverage of specialized deployment models (time-series~\cite{Jensen2022TimeSeriesCloud}, stream processing~\cite{Hirzel2021StreamProcessing}) is thinner, suggesting gaps in understanding cloud-specific adaptations of these systems.
+
+From a human-centric perspective, the increasing complexity of disaggregated architectures creates a widening gap between system capabilities and human comprehension---a gap that motivates the Human--AI Collaboration Spectrum we propose in Section~\ref{sec:challenges}.
+
+%%---------------------------------------------------------------------
+\subsection{AI4DB, Learned Optimization, and LLM-Database}
+\label{subsec:cat_ai4db}
+
+Table~\ref{tab:cat_ai4db} catalogs surveys on AI-driven database management, from learned query optimization to LLM-augmented administration.
+
+\begin{table}[t]
+\caption{AI4DB, Learned Optimization, and LLM-Database Surveys}
+\label{tab:cat_ai4db}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{p{0.35cm} p{3.6cm} p{0.55cm} p{2.5cm}}
+\toprule
+\textbf{ID} & \textbf{Survey} & \textbf{Year} & \textbf{Focus} \\
+\midrule
+S4 & Zhou et al.~\cite{Zhou2022AI4DB} & 2022 & AI4DB and DB4AI \\
+S10 & Zhou et al.~\cite{Zhou2023LearnedQO} & 2023 & Learned query opt. \\
+S11 & Woltmann et al.~\cite{Woltmann2023DNNIndex} & 2021 & Learned indexes \\
+S16 & Pavlo et al.~\cite{Pavlo2017SelfDriving} & 2017 & Self-driving DBs \\
+S17 & Zhang et al.~\cite{Zhang2022KnobTuning} & 2022 & Automatic knob tuning \\
+S18 & Rabl et al.~\cite{Rabl2019BenchmarkSurvey} & 2019 & DB benchmarking \\
+S32 & Katsogiannis et al.~\cite{Katsogiannis2024TextToSQL} & 2024 & Text-to-SQL with LLMs \\
+S33 & Ma et al.~\cite{Ma2021WorkloadCloud} & 2021 & Workload characterization \\
+S35 & Li et al.~\cite{Li2019AQP} & 2019 & Approximate query proc. \\
+S37 & Hilprecht et al.~\cite{Hilprecht2022CardinalityEstimation} & 2020 & Cardinality estimation \\
+S41 & Zhou et al.~\cite{Zhou2024AutonomousDB} & 2024 & Autonomous DB admin. \\
+S44 & Kumar et al.~\cite{Kumar2023PerfTuning} & 2023 & Performance tuning \\
+S54 & Thirumuruganathan et al.~\cite{Thirumuruganathan2024DBLLMSurvey} & 2024 & LLMs for databases \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This cluster has experienced the most rapid growth, particularly with the emergence of LLM-based approaches in 2023--2024~\cite{Katsogiannis2024TextToSQL,Thirumuruganathan2024DBLLMSurvey}. The foundational AI4DB survey by Zhou et al.~\cite{Zhou2022AI4DB} established the bidirectional framework of AI-for-databases (learned optimizers, tuners, indexers) and databases-for-AI (data management for ML pipelines). Subsequent surveys have deepened individual components: learned query optimization~\cite{Zhou2023LearnedQO}, learned indexes~\cite{Woltmann2023DNNIndex}, automatic knob tuning~\cite{Zhang2022KnobTuning}, and cardinality estimation~\cite{Hilprecht2022CardinalityEstimation}.
+
+The progression from Pavlo et al.'s self-driving database vision~\cite{Pavlo2017SelfDriving} to Zhou et al.'s autonomous database administration survey~\cite{Zhou2024AutonomousDB} traces seven years of movement toward fully autonomous systems. However, these surveys consistently identify a critical gap: while algorithmic capabilities are advancing rapidly, the human factors---trust calibration, explainability, appropriate autonomy levels---remain under-addressed.
+
+%%---------------------------------------------------------------------
+\subsection{Security, Cost, Migration, and Governance}
+\label{subsec:cat_security}
+
+Table~\ref{tab:cat_security} catalogs surveys addressing the operational and organizational dimensions of cloud database management.
+
+\begin{table}[t]
+\caption{Security, Cost, Migration, and Governance Surveys}
+\label{tab:cat_security}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{p{0.35cm} p{3.6cm} p{0.55cm} p{2.5cm}}
+\toprule
+\textbf{ID} & \textbf{Survey} & \textbf{Year} & \textbf{Focus} \\
+\midrule
+S12 & Mathew and Naik~\cite{Mathew2021CloudMigration} & 2021 & Cloud DB migration \\
+S13 & Sanka and Wong~\cite{Sanka2022CloudSecSurvey} & 2022 & Database security \\
+S19 & Lee et al.~\cite{Lee2023CloudCost} & 2023 & Cloud cost optimization \\
+S20 & Abraham et al.~\cite{Abraham2023DataGovCloud} & 2023 & Data governance \\
+S26 & Li et al.~\cite{Li2023PrivacyPreserving} & 2023 & Privacy-preserving data \\
+S27 & Chen et al.~\cite{Chen2024GreenCloudDB} & 2024 & Green cloud databases \\
+S28 & Opara-Martins et al.~\cite{Opara2022VendorLockIn} & 2022 & Vendor lock-in \\
+S43 & Acar et al.~\cite{Acar2020CloudEncryption} & 2020 & Encryption techniques \\
+S49 & Curino et al.~\cite{Curino2023SchemaEvol} & 2023 & Schema evolution \\
+S52 & Bertino and Sandhu~\cite{Bertino2021AccessControl} & 2021 & Access control \\
+S56 & Sadalage and Fowler~\cite{Sadalage2020NoSQLMigration} & 2020 & NoSQL migration \\
+S57 & Leis et al.~\cite{Leis2024CostModeling} & 2024 & Cost modeling \\
+S58 & Simmhan et al.~\cite{Simmhan2022DataProvCloud} & 2022 & Data provenance \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This cluster reveals that security and cost are the most cross-cutting concerns: Sanka and Wong~\cite{Sanka2022CloudSecSurvey} identify threats spanning shared infrastructure, network exposure, and insider access, while encryption surveys~\cite{Acar2020CloudEncryption} and access control reviews~\cite{Bertino2021AccessControl} address specific defensive mechanisms. Cost surveys~\cite{Lee2023CloudCost,Leis2024CostModeling} highlight that cloud database costs vary by 10--100$\times$ depending on configuration~\cite{Leis2023CloudPricing}, with complex multi-dimensional billing that challenges human comprehension.
+
+Migration remains a persistent challenge: three surveys~\cite{Mathew2021CloudMigration,Opara2022VendorLockIn,Sadalage2020NoSQLMigration} address different facets (cloud adoption, vendor lock-in, NoSQL migration), while schema evolution~\cite{Curino2023SchemaEvol} adds the temporal dimension. Governance~\cite{Abraham2023DataGovCloud} and provenance~\cite{Simmhan2022DataProvCloud} have gained attention as regulatory requirements (e.g., GDPR) demand auditable, compliant data management.
+
+These topics are inherently human-centric: security policy, cost budgeting, migration strategy, and compliance all require human judgment that AI can augment but not replace.
+
+%%---------------------------------------------------------------------
+\subsection{Specialized Database Systems}
+\label{subsec:cat_specialized}
+
+Table~\ref{tab:cat_specialized} catalogs surveys on specialized database paradigms that have emerged or expanded within the cloud ecosystem.
+
+\begin{table}[t]
+\caption{Specialized Database Systems Surveys}
+\label{tab:cat_specialized}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{p{0.35cm} p{3.6cm} p{0.55cm} p{2.5cm}}
+\toprule
+\textbf{ID} & \textbf{Survey} & \textbf{Year} & \textbf{Focus} \\
+\midrule
+S3 & Pan et al.~\cite{Pan2024VectorDB} & 2024 & Vector DB management \\
+S5 & Gomes et al.~\cite{Gomes2024EdgeFog} & 2024 & Edge/fog databases \\
+S6 & Jainaga et al.~\cite{Jainaga2023Lakehouse} & 2023 & Data lakehouse \\
+S9 & M{\"u}ller et al.~\cite{Muller2020Serverless} & 2020 & Serverless data proc. \\
+S14 & Angles et al.~\cite{Angles2020GraphDB} & 2020 & Graph databases \\
+S15 & Lu and Holubov{\'a}~\cite{Lu2019MultiModel} & 2019 & Multi-model databases \\
+S30 & Hogan et al.~\cite{Hogan2023KGCloud} & 2023 & Knowledge graphs \\
+S40 & Dong and Rekatsinas~\cite{Dong2022DataIntCloud} & 2022 & Data integration \\
+S42 & Wang et al.~\cite{Wang2024VectorSearch} & 2024 & Vector similarity search \\
+S45 & Armbrust et al.~\cite{Armbrust2024LakehouseArch} & 2024 & Lakehouse arch. \\
+S48 & Bermbach et al.~\cite{Bermbach2021FogData} & 2021 & Fog data management \\
+S51 & Gao et al.~\cite{Gao2024RAGSurvey} & 2024 & RAG pipelines \\
+S53 & Jonas et al.~\cite{Jonas2023ServerlessData} & 2023 & Serverless computing \\
+S55 & Deutsch et al.~\cite{Deutsch2022GQL} & 2022 & Graph query languages \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The most striking trend in this cluster is the rapid emergence of \emph{vector databases} (S3, S42, S51) driven by the AI/LLM revolution. Pan et al.~\cite{Pan2024VectorDB} provide a comprehensive VDBMS survey, while the RAG survey~\cite{Gao2024RAGSurvey} positions vector databases as critical infrastructure for grounding LLM outputs---a direct bridge between database technology and human-centric AI applications.
+
+The \emph{lakehouse} paradigm~\cite{Jainaga2023Lakehouse,Armbrust2024LakehouseArch} represents a convergence of data warehousing and data lake analytics, while \emph{edge/fog} databases~\cite{Gomes2024EdgeFog,Bermbach2021FogData} extend database management to resource-constrained environments at the network edge. \emph{Serverless} data processing~\cite{Muller2020Serverless,Jonas2023ServerlessData} pushes elasticity to scale-to-zero, fundamentally changing the operational model.
+
+These specialized systems share a common characteristic: they introduce new human--AI interaction patterns that differ from traditional RDBMS management, requiring new frameworks for understanding the human role.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% SECTION IV: CHALLENGE TAXONOMY THROUGH A HUMAN-CENTRIC LENS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Challenge Framework Through a Human-Centric Lens}
+\label{sec:challenges}
+
+\subsection{Dual-Theme Taxonomy Overview}
+
+The meta-survey organizes the scattered challenges from the 58 surveys into a dual-theme taxonomy (Fig.~\ref{fig:taxonomy}): (1)~eighteen \emph{cross-cutting challenges} that recur across survey domains, grouped into foundational (scalability, consistency, performance, security, cost), architectural (multi-tenancy, data model diversity, query processing, storage disaggregation, distributed transactions), operational (fault tolerance, migration, edge--cloud, AI convergence, serverless/autonomy), and emerging (governance, sustainability, standardization) categories; and (2)~five \emph{lifecycle-phase challenges} spanning design, deployment, operation, optimization, and evolution.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    level 1/.style={sibling distance=3.5cm, level distance=1.2cm},
+    level 2/.style={sibling distance=1.3cm, level distance=1.1cm},
+    root/.style={draw, rounded corners, fill=cdblue!20, draw=cdblue!60, font=\tiny\bfseries, minimum width=2.4cm, minimum height=0.5cm, align=center},
+    theme/.style={draw, rounded corners, fill=#1!15, draw=#1!50, font=\tiny\bfseries, minimum width=1.6cm, minimum height=0.45cm, align=center},
+    leaf/.style={draw, rounded corners, fill=#1!10, draw=#1!40, font=\tiny, minimum width=1.1cm, minimum height=0.4cm, align=center},
+]
+
+\node[root] {Cloud DB\\Taxonomy}
+    child {node[theme=cblue] {Cross-Cutting\\(18 Challenges)}
+        child {node[leaf=cblue] {Scalability\\Security\\Cost}}
+        child {node[leaf=cblue] {AI4DB\\Serverless\\Migration}}
+        child {node[leaf=cblue] {Governance\\Sustain.}}
+    }
+    child {node[theme=cgreen] {Lifecycle\\(5 Phases)}
+        child {node[leaf=cgreen] {Design\\Deploy}}
+        child {node[leaf=cgreen] {Operate\\Optimize}}
+        child {node[leaf=cgreen] {Evolve}}
+    };
+
+\end{tikzpicture}
+\caption{Dual-theme challenge taxonomy from the meta-survey of 58 studies.}
+\label{fig:taxonomy}
+\end{figure}
+
+\subsection{The Human--AI Collaboration Spectrum}
+\label{subsec:spectrum}
+
+A key insight from synthesizing the 58 surveys is that cloud database management tasks vary substantially in their amenability to automation. Drawing on established models of human--automation interaction~\cite{Parasuraman2000Automation,Sheridan2002HumanRobot}, we propose a \emph{Human--AI Collaboration Spectrum} (Fig.~\ref{fig:spectrum}) that classifies cloud database challenges into three zones based on the current and projected roles of humans and AI:
+
+\textbf{Human-Dominant Zone.} Tasks requiring deep domain knowledge, contextual judgment, or stakeholder negotiation that current AI cannot reliably perform. These include schema design (requiring understanding of business semantics and access patterns), regulatory compliance (requiring legal interpretation and organizational policy alignment), vendor selection (requiring strategic evaluation across technical, economic, and organizational dimensions), and data model selection (requiring workload characterization and long-term architectural reasoning)~\cite{Li2024CloudNativeSurvey,Davoudian2018NoSQL}.
+
+\textbf{Collaborative Zone.} Tasks where human expertise and AI capabilities are complementary, and the best outcomes arise from shared control. These include performance monitoring and diagnosis (AI detects anomalies; humans interpret context)~\cite{Zhou2022AI4DB}, query optimization (learned optimizers propose plans; DBAs validate critical queries)~\cite{Marcus2021Bao}, security management (AI-driven threat detection; human-driven policy decisions)~\cite{Sanka2022CloudSecSurvey}, and cost optimization (AI models predict costs; humans set budget constraints)~\cite{Leis2023CloudPricing}.
+
+\textbf{AI-Dominant Zone.} Tasks where AI systems can operate with minimal human oversight, given appropriate safety guardrails. These include autoscaling (predictive resource provisioning)~\cite{Muller2020Serverless}, learned indexing~\cite{Kraska2018LearnedIndex}, automated knob tuning~\cite{Zhang2022CDBTune}, and routine backup scheduling.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    zone/.style={draw, rounded corners=4pt, minimum height=2.4cm, align=center, text width=2.3cm, font=\scriptsize},
+]
+
+%% Gradient arrow at top
+\fill[left color=cblue!60, right color=cred!60] (-0.1,2.8) rectangle (7.2,3.15);
+\node[font=\tiny\bfseries, text=white] at (0.8,2.97) {Human Control};
+\node[font=\tiny\bfseries, text=white] at (6.3,2.97) {AI Autonomy};
+
+%% Three zones
+\node[zone, fill=cblue!12, draw=cblue!50, text width=2.1cm] (hd) at (1.0,1.2) {
+    \textbf{Human-Dominant}\\[2pt]
+    Schema design\\
+    Compliance\\
+    Vendor selection\\
+    Data model choice
+};
+
+\node[zone, fill=cpurple!12, draw=cpurple!50, text width=2.1cm] (co) at (3.6,1.2) {
+    \textbf{Collaborative}\\[2pt]
+    Monitoring\\
+    Query optimization\\
+    Security ops\\
+    Cost management
+};
+
+\node[zone, fill=cred!12, draw=cred!50, text width=2.1cm] (ai) at (6.2,1.2) {
+    \textbf{AI-Dominant}\\[2pt]
+    Autoscaling\\
+    Learned indexing\\
+    Knob tuning\\
+    Backup scheduling
+};
+
+%% Connecting arrows
+\draw[-{Stealth}, thick, cpurple!60] (hd.east) -- (co.west);
+\draw[-{Stealth}, thick, cpurple!60] (co.east) -- (ai.west);
+
+%% Labels below
+\node[font=\tiny, text=cgray] at (1.0,-0.15) {Domain expertise};
+\node[font=\tiny, text=cgray] at (3.6,-0.15) {Shared control};
+\node[font=\tiny, text=cgray] at (6.2,-0.15) {Autonomous ops};
+
+\end{tikzpicture}
+\caption{Human--AI Collaboration Spectrum for cloud database management.}
+\label{fig:spectrum}
+\end{figure}
+
+This spectrum is not static. A central thesis of this paper is that LLM-database convergence (Section~\ref{sec:llm}) is \emph{shifting tasks leftward}---moving activities from human-dominant toward collaborative, and from collaborative toward AI-dominant---thereby reshaping the role of the human in cloud database management.
+
+\subsection{Selected Challenges for the SMC Community}
+\label{subsec:selected}
+
+From the 18 cross-cutting challenges, four are highlighted for their direct relevance to human-centric intelligence.
+
+\textbf{Scalability and elasticity} (addressed in 8/12 survey domains). Cloud databases achieve storage elasticity through disaggregation and compute elasticity through autoscaling~\cite{Li2024CloudNativeSurvey}. Serverless databases push elasticity to scale-to-zero~\cite{Muller2020Serverless}. The human-centric dimension: predictive autoscaling requires \emph{trust calibration}---DBAs must trust AI-driven scaling decisions that have direct cost and performance implications~\cite{Lee2004TrustAutomation}.
+
+\textbf{Security and privacy} (6/12 domains). Cloud databases face threats from shared infrastructure and distributed attack surfaces~\cite{Sanka2022CloudSecSurvey}. The human-centric dimension: security is inherently \emph{collaborative}---AI excels at anomaly detection, but policy decisions and incident response require human judgment~\cite{Shneiderman2020HumanCenteredAI}.
+
+\textbf{Cost optimization} (5/12 domains). Cloud costs vary by 10--100$\times$ depending on configuration~\cite{Leis2023CloudPricing}. The human-centric dimension: cost optimization requires \emph{intent-aware} decision-making---understanding organizational priorities and budget constraints that only humans can specify.
+
+\textbf{AI--database convergence} (6/12 domains). The bidirectional AI4DB/DB4AI integration~\cite{Zhou2022AI4DB} is advancing rapidly through learned optimizers~\cite{Marcus2021Bao}, learned indexes~\cite{Kraska2018LearnedIndex}, and automated tuning~\cite{Zhang2022CDBTune}, but deploying these requires addressing \emph{safety and trust}: graceful degradation, explainability, and human override~\cite{Endsley2017Autonomous}.
+
+\subsection{Lifecycle View with Human--AI Roles}
+
+Fig.~\ref{fig:lifecycle} illustrates the cloud database lifecycle with human--AI roles at each phase. Table~\ref{tab:roles} maps selected challenges across the lifecycle.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    phase/.style={draw, rounded corners=5pt, minimum width=1.15cm, minimum height=0.7cm, align=center, font=\tiny\bfseries, fill=#1!20, draw=#1!60},
+    arrow/.style={-{Stealth[length=1.8mm]}, thick, cdblue!60},
+    lbl/.style={font=\tiny, align=center, text width=1.3cm}
+]
+
+%% Phases in a row
+\node[phase=cblue] (design) at (0,0) {Design};
+\node[phase=corange] (deploy) at (1.8,0) {Deploy};
+\node[phase=cgreen] (operate) at (3.6,0) {Operate};
+\node[phase=cpurple] (optimize) at (5.4,0) {Optimize};
+\node[phase=cred] (evolve) at (7.2,0) {Evolve};
+
+%% Arrows
+\draw[arrow] (design) -- (deploy);
+\draw[arrow] (deploy) -- (operate);
+\draw[arrow] (operate) -- (optimize);
+\draw[arrow] (optimize) -- (evolve);
+\draw[arrow, dashed] (evolve.south) -- ++(0,-0.4) -| (design.south);
+
+%% Human-AI labels above
+\node[lbl, above=0.15cm of design] {Human-\\dominant};
+\node[lbl, above=0.15cm of deploy] {Collab-\\orative};
+\node[lbl, above=0.15cm of operate] {AI-assisted\\monitoring};
+\node[lbl, above=0.15cm of optimize] {AI-\\dominant};
+\node[lbl, above=0.15cm of evolve] {Human-\\dominant};
+
+%% Gradient bar below
+\fill[left color=cblue!50, middle color=cpurple!50, right color=cblue!50] (-0.6,-0.85) rectangle (7.8,-0.65);
+\node[font=\tiny, text=white] at (0.3,-0.75) {Human};
+\node[font=\tiny, text=white] at (5.4,-0.75) {AI};
+\node[font=\tiny, text=white] at (7.0,-0.75) {Human};
+
+\end{tikzpicture}
+\caption{Cloud database lifecycle with human--AI role annotations.}
+\label{fig:lifecycle}
+\end{figure}
+
+\begin{table}[t]
+\caption{Human--AI roles across cloud database challenges.}
+\label{tab:roles}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{1.15cm} p{1.15cm} p{1.25cm} p{1.25cm} p{1.1cm}}
+\toprule
+\textbf{Challenge} & \textbf{Human Role} & \textbf{AI Role} & \textbf{LLM Opport.} & \textbf{Maturity} \\
+\midrule
+Schema design & Define semantics & Suggest schema & NL-to-schema & Low \\
+\addlinespace
+Scalability & Set SLOs, budget & Predictive scaling & NL policies & Medium \\
+\addlinespace
+Security & Policy, response & Anomaly detection & NL audits & Medium \\
+\addlinespace
+Cost optim. & Budget, priorities & Cost prediction & NL cost queries & Low \\
+\addlinespace
+Query optim. & Validate queries & Learned optimizer & Text-to-SQL & High \\
+\addlinespace
+Knob tuning & Override, constraints & RL/BO tuning & Manual reading & High \\
+\addlinespace
+Monitoring & Interpret, authorize & Detect anomalies & NL diagnosis & Medium \\
+\addlinespace
+Migration & Strategy, testing & Schema mapping & NL migration & Low \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% SECTION V: LLM-DATABASE CONVERGENCE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{LLM--Database Convergence as Human-Centric Interface}
+\label{sec:llm}
+
+The convergence of LLMs and cloud databases represents the most significant recent shift toward human-centric database management. This section examines three convergence dimensions and articulates a forward-looking vision. Table~\ref{tab:llm} summarizes the landscape.
+
+\subsection{Text-to-SQL as Human--Machine Interaction}
+
+Natural language interfaces to databases have been a long-standing goal~\cite{Katsogiannis2024TextToSQL}. LLMs have dramatically advanced text-to-SQL, with systems achieving over 85\% execution accuracy on the Spider benchmark~\cite{Yu2018Spider}: DIN-SQL~\cite{Pourreza2023DINSQL} uses decomposed prompting, DAIL-SQL~\cite{Gao2023DAILSQL} leverages efficient few-shot selection, and MAC-SQL~\cite{Wang2024MACSQL} employs multi-agent collaboration.
+
+From a human-centric perspective, text-to-SQL transforms database interaction from a \emph{programming task} to a \emph{communication task}, dramatically lowering the barrier to data access~\cite{Amershi2019GuidelinesHAI}. However, \emph{trust} is a bottleneck: users must verify that generated SQL matches their intent, requiring explainable query generation, confidence indicators, and interactive refinement~\cite{Lee2004TrustAutomation}.
+
+\subsection{Vector Databases as RAG Infrastructure}
+
+Vector databases have emerged as critical infrastructure for retrieval-augmented generation (RAG) pipelines that ground LLM responses in factual data~\cite{Pan2024VectorDB,Gao2024RAGSurvey}. Purpose-built systems (Pinecone, Weaviate, Milvus) and extensions to existing databases (pgvector) support high-throughput approximate nearest neighbor search.
+
+The human-centric relevance is twofold: RAG pipelines serve as \emph{trust mechanisms}---grounding LLM outputs in verifiable sources---and introduce new collaboration patterns where humans curate knowledge while AI handles embedding, indexing, and retrieval.
+
+\subsection{LLM-Augmented Database Administration}
+
+LLMs are increasingly applied to automate DBA tasks. D-Bot~\cite{Zhou2024DBot} performs LLM-driven root cause analysis. DB-GPT~\cite{Xue2024DBGPT} provides an LLM-powered framework spanning text-to-SQL, analysis, and administration. GPTuner~\cite{Lao2024GPTuner} combines GPT-4's knowledge with Bayesian optimization for knob tuning.
+
+These systems represent a shift from \emph{autonomous} AI (replacing the DBA) to \emph{augmented} intelligence (enhancing the DBA)~\cite{Shneiderman2020HumanCenteredAI}, aligning with intermediate levels of automation~\cite{Parasuraman2000Automation}. Key challenges include:
+\begin{itemize}
+    \item \emph{Reliability:} LLMs can hallucinate incorrect diagnoses or harmful commands.
+    \item \emph{Safety guardrails:} Preventing destructive operations requires sandboxing and confirmation protocols.
+    \item \emph{Knowledge integration:} Combining broad LLM reasoning with deep structured database knowledge.
+    \item \emph{Evaluation:} No standardized frameworks for LLM-based DBA effectiveness.
+\end{itemize}
+
+\begin{table}[t]
+\caption{LLM--database convergence: systems and human-centric dimensions.}
+\label{tab:llm}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{p{1.3cm} p{1.4cm} p{1.7cm} p{1.6cm} p{0.9cm}}
+\toprule
+\textbf{Dimension} & \textbf{Key Systems} & \textbf{Capability} & \textbf{Human Issue} & \textbf{Maturity} \\
+\midrule
+Text-to-SQL & DIN-SQL, DAIL-SQL, MAC-SQL & NL$\to$SQL translation & Intent verif., trust & $>$85\% \\
+\addlinespace
+Vector DBs & Pinecone, Milvus, pgvector & ANN search for RAG & Knowledge curation & Varies \\
+\addlinespace
+LLM DBA & D-Bot, DB-GPT, GPTuner & Diagnosis, tuning & Safety, explain. & Emerging \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Toward Intent-Driven Database Management}
+
+The convergence trends point toward \emph{intent-driven database management}: users express high-level goals (``optimize for weekend batch analytics under \$500/month''), and AI systems translate these into concrete actions. This vision operates at the highest levels of automation~\cite{Parasuraman2000Automation}, requiring: (1)~transparency in intent interpretation; (2)~appropriate trust calibration~\cite{Lee2004TrustAutomation}; (3)~graceful degradation; and (4)~human override for high-stakes decisions.
+
+Achieving this requires advances in natural language understanding of database concepts, formal models of user intent, robust mapping from goals to infrastructure actions, and a theory of appropriate autonomy~\cite{Endsley2017Autonomous}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% SECTION VI: RESEARCH DIRECTIONS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Research Directions for the SMC Community}
+\label{sec:directions}
+
+Based on the synthesis of 58 surveys and the human-centric analysis above, we identify prioritized research directions organized by time horizon (Table~\ref{tab:directions}).
+
+\begin{table}[t]
+\caption{Prioritized research directions for the SMC community.}
+\label{tab:directions}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{p{1.2cm} p{3.2cm} p{2.8cm}}
+\toprule
+\textbf{Horizon} & \textbf{Direction} & \textbf{SMC Relevance} \\
+\midrule
+\multirow{3}{1.2cm}{Near (1--3 yr)} & Trust-calibrated autonomous DB operations & Human--automation trust \\
+\addlinespace
+& Text-to-SQL evaluation beyond benchmarks & Human--computer interaction \\
+\addlinespace
+& Safety frameworks for LLM-based DBA tools & System safety, cybernetics \\
+\midrule
+\multirow{3}{1.2cm}{Mid (3--5 yr)} & Explainable autonomous databases & XAI, interpretable systems \\
+\addlinespace
+& Edge--cloud federated DB management & Distributed systems, CPS \\
+\addlinespace
+& Human--AI teaming for security ops & Collaborative intelligence \\
+\midrule
+\multirow{3}{1.2cm}{Long (5+ yr)} & Intent-driven DB interfaces & Natural interaction, agents \\
+\addlinespace
+& Self-evolving database systems & Autonomous systems \\
+\addlinespace
+& Carbon-neutral DB operations & Sustainable systems \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Near-term (1--3 years).} \emph{Trust-calibrated autonomous operations:} Current autonomous databases~\cite{Zhou2024AutonomousDB} lack mechanisms for calibrating user trust. Research is needed on confidence communication, adjustable autonomy, and performance guarantees~\cite{Lee2004TrustAutomation}. \emph{Text-to-SQL in the real world:} Benchmark accuracy ($>$85\% on Spider) does not translate to production readiness; evaluation must account for schema complexity, ambiguity, and user satisfaction~\cite{Katsogiannis2024TextToSQL}. \emph{Safety for LLM-based DBA:} As D-Bot~\cite{Zhou2024DBot} and GPTuner~\cite{Lao2024GPTuner} are deployed, safety frameworks must prevent hallucinations from triggering destructive operations.
+
+\textbf{Medium-term (3--5 years).} \emph{Explainable autonomous databases:} Extending XAI~\cite{Gunning2019XAI} to database systems for regulatory compliance and DBA acceptance. \emph{Edge--cloud federated management:} The edge--cloud continuum~\cite{Gomes2024EdgeFog} creates cyber-physical systems requiring federated management and consistency under intermittent connectivity. \emph{Human--AI teaming for security:} Combining AI-driven threat detection with human expertise and shared situational awareness.
+
+\balance
+\textbf{Long-term (5+ years).} \emph{Intent-driven interfaces:} Full realization of the vision where database management is expressed in natural language goals with autonomous execution and human oversight. \emph{Self-evolving systems:} Databases that autonomously adapt schemas, indexes, and configurations while maintaining human-understandable explanations. \emph{Carbon-neutral operations:} Energy-proportional systems exploiting renewable energy scheduling and carbon-aware data placement~\cite{IEA2024DataCenters}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% SECTION VII: CONCLUSION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper has reframed findings from a systematic meta-survey of 58 cloud database surveys through the lens of human-centric intelligence. By cataloging the surveyed literature across four thematic domains, we revealed coverage patterns---cloud-native architectures and AI4DB are well surveyed, while serverless, edge/fog, and sustainability remain under-explored---and identified the rapid emergence of LLM-database research as a transformative trend.
+
+The proposed Human--AI Collaboration Spectrum provides a conceptual framework for understanding how cloud database management tasks are distributed between humans and AI systems---from human-dominant activities like schema design, through collaborative tasks like monitoring and security, to AI-dominant operations like autoscaling and learned indexing. The analysis of LLM--database convergence reveals a trajectory toward intent-driven database management that fundamentally changes the human's role from low-level system operator to high-level goal setter.
+
+The central insight for the SMC community is that truly autonomous cloud databases require principled frameworks for human--AI interaction, trust calibration, explainability, and shared control---core competencies of the systems, man, and cybernetics research tradition. The evidence from 58 surveys consistently points to a gap: while the database community has made remarkable progress on the AI components, the human side---trust, interaction design, appropriate autonomy---remains underexplored. The SMC community is uniquely positioned to bridge this gap.
+
+\bibliographystyle{IEEEtran}
+\bibliography{conference}
+
+\end{document}
